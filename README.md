@@ -1,5 +1,7 @@
 # claude-orquestador
 
+> **Espejo:** este repositorio es un espejo de la carpeta `orquestar/` en [Ranteck/project-supervisor](https://github.com/Ranteck/project-supervisor). Los cambios y pull requests se hacen allá; el resto de este README sigue valiendo para instalar y usar `orquestar` suelto.
+
 Plugin de Claude Code para gastar menos tokens: la sesión principal (Opus) planifica, decide y
 revisa, y reparte la lectura, la búsqueda, la ejecución y la verificación en 5 subagentes que
 corren en modelos más baratos (Haiku y Sonnet). Cada worker devuelve un reporte de 15 líneas
