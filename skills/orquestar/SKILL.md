@@ -41,7 +41,7 @@ Partí la tarea en unidades. Cada una lleva: objetivo, entradas (archivos/URLs),
 | Leer o preparar cosas en el navegador (backoffices, deploys, formularios) | `navegador` | Sonnet, effort medium |
 | Arquitectura, debug ambiguo, decisiones de producto, revisión de cambios riesgosos, síntesis | **vos** | Opus |
 
-- Nombres: si los workers se instalaron como plugin, se llaman `orquestar:<worker>` (ej. `orquestar:explorador`); si se copiaron a mano, `<worker>` a secas. Usá el nombre exacto que figure en tu lista de agentes.
+- Nombres: si los workers se instalaron como plugin, se llaman `<plugin>:<worker>`: `orquestar:<worker>` desde `claude-orquestador` o `project-supervisor:<worker>` desde `project-supervisor` (ej. `orquestar:explorador` o `project-supervisor:explorador`). Si se copiaron a mano, `<worker>` a secas. Usá el nombre exacto que figure en tu lista de agentes.
 - Ante la duda entre Haiku y Sonnet, elegí Sonnet: un reintento cuesta más que la diferencia de precio.
 - Si no existe el worker que necesitás, **no lo reemplaces con `general-purpose`**: tiene todas las herramientas y no respeta las restricciones del worker que falta. Hacelo vos o avisale al usuario.
 - No uses `Explore` para ahorrar: corre en el modelo de la sesión.
