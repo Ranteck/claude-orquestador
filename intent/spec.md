@@ -23,8 +23,8 @@ Estado: aceptado
 - REQ-6 SHOULD: Copiar la skill y los agentes al perfil da la misma funcionalidad que el plugin.
   Origen: Cambios 2026-10-08.
 - REQ-7 MUST: `Ranteck/claude-orquestador` es público, con licencia MIT, revisado sin secretos ni
-  datos personales, y se crea y se hace push solo con confirmación explícita. Origen:
-  Restricciones.
+  datos personales, y se crea solo con confirmación explícita. Una vez creado, el push no pide
+  OK. Origen: Restricciones, Cambios 2026-12-12.
 - REQ-8 MUST: El plugin queda instalado desde el repo en `~/.claude` y `~/.claude-personal`.
   Origen: Resultado esperado, "queda instalado en mis dos perfiles".
 
@@ -55,9 +55,12 @@ Estado: aceptado
 - THEN no hay coincidencias
 
 ### Publicar (REQ-7)
-- GIVEN el repo listo localmente
+- GIVEN el repo listo localmente y el remoto todavía sin crear
 - WHEN no hay confirmación explícita
-- THEN no se crea el repo en GitHub ni se hace push
+- THEN no se crea el repo en GitHub
+- GIVEN el repo ya creado en GitHub
+- WHEN hay cambios para pushear
+- THEN el push no pide confirmación
 
 ## Concerns
 - **Nombres con prefijo:** como plugin, la skill es `/orquestar:orquestar` y los agentes
@@ -68,3 +71,7 @@ Estado: aceptado
   pide el prompt, no lo garantiza Claude Code. Endurecerlo queda fuera de alcance.
 - **graph-engineer:** mención propia de mi setup; queda como nota condicional.
 - **Ahorro sin medir:** el README lo aclara y sugiere `/usage`.
+
+## Cambios
+2026-12-12: REQ-7 pide OK para crear el repo. El harness controla el push al repo existente.
+Denis: "This is why I have a harness to manage all this."
