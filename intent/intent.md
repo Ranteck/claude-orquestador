@@ -25,7 +25,7 @@ independientes. Se instala en `skills/` y `agents/` del perfil de Claude Code qu
 - El contenido de la skill y de los agentes es el del archivo corregido (ya pasó una revisión
   adversarial con Codex); el único cambio de contenido es quitar los números de versión de modelo.
 - Repo público con licencia MIT, sin secretos ni datos personales.
-- Crear el repo y hacer push solo con mi confirmación explícita.
+- Crear el repo solo con mi confirmación explícita.
 
 ## Fuera de alcance
 - Cambiar el comportamiento de los workers o agregar workers nuevos.
@@ -39,3 +39,5 @@ independientes. Se instala en `skills/` y `agents/` del perfil de Claude Code qu
   (repo `claude-orquestador`, plugin `orquestar`), y el README documenta la copia manual de
   `skills/` y `agents/` como alternativa. Motivo: una skill sola no puede traer los agentes, que
   son los que llevan el modelo barato. Aprobado por Denis.
+- 2026-12-12: pushear a repos existentes deja de pedir OK porque el harness lo controla.
+  Denis: "Just do it by yourself. Don't ask me. This is why I have a harness to manage all this."
