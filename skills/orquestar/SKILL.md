@@ -57,6 +57,7 @@ El worker arranca **sin tu contexto**: no vio la conversación. Un brief flojo =
 Objetivo: <una oración: qué y para qué>
 Contexto mínimo: <repo/ruta, decisiones ya tomadas, lo que NO hay que tocar>
 Entradas: <archivos, rutas, funciones, URLs exactas que ya conocés>
+Lectura: con graphify-out/graph.json, consultá graphify para documentos; con .codegraph/, CodeGraph para código, antes de leer en crudo. Si falta el índice o falla, leé directo.
 Hacé: <pasos concretos>
 No hagas: <commits, push, deploy, borrar, tocar otros módulos, instalar paquetes, enviar/guardar formularios>
 Terminado cuando: <criterio verificable: test X pasa, build ok, lista completa>
