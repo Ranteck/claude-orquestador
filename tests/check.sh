@@ -51,6 +51,34 @@ else
   fail "falta $skill"
 fi
 
+# Frontmatter en YAML estricto; en el monorepo también el de las otras carpetas. El CI no trae
+# PyYAML: sin él queda la regla del «: » sin comillas, que es la que rompió.
+if [ -f ../tests/ci.py ]; then set -- ../*/skills/*/SKILL.md; else set -- skills/*/SKILL.md; fi
+python3 - "$@" <<'PY' || fail "hay frontmatter que no es YAML estricto"
+import re, sys
+try:
+    import yaml
+except ImportError:
+    yaml = None
+bad = False
+for path in sys.argv[1:]:
+    parts = open(path, encoding="utf-8").read().split("---\n", 2)
+    error = None
+    if len(parts) < 3 or parts[0]:
+        error = "falta el frontmatter"
+    elif re.search(r"""^[\w-]+: +(?![ "'|>\[{]).*:( |$)""", parts[1], re.M):
+        error = "valor con «: » sin comillas"
+    elif yaml:
+        try:
+            yaml.safe_load(parts[1])
+        except yaml.YAMLError as exc:
+            error = str(exc)
+    if error:
+        bad = True
+        print(f"{path}: {error}", file=sys.stderr)
+sys.exit(bad)
+PY
+
 # REQ-1: el nombre del plugin coincide entre manifiestos
 for manifest in .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
   grep -qF '"name": "orquestar"' "$manifest" || fail "$manifest: el plugin no se llama 'orquestar'"

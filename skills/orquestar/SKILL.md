@@ -1,6 +1,6 @@
 ---
 name: orquestar
-description: Trabajar en modo orquestador — la sesión principal (Opus) planifica y decide, y reparte la lectura, búsqueda, ejecución y verificación en subagentes baratos (Haiku/Sonnet: explorador, verificador, mecanico, ejecutor, navegador); después revisa y sintetiza. Usar cuando el usuario diga "orquestá esto", "usá subagentes", "modo orquestador", "que lo hagan agentes más baratos", "ahorrá tokens" o "que rinda el límite", o ante tareas con muchas piezas independientes (varios archivos o módulos, un lote de tickets, auditorías, búsquedas amplias).
+description: 'Trabajar en modo orquestador — la sesión principal (Opus) planifica y decide, y reparte la lectura, búsqueda, ejecución y verificación en subagentes baratos (Haiku/Sonnet: explorador, verificador, mecanico, ejecutor, navegador); después revisa y sintetiza. Usar cuando el usuario diga "orquestá esto", "usá subagentes", "modo orquestador", "que lo hagan agentes más baratos", "ahorrá tokens" o "que rinda el límite", o ante tareas con muchas piezas independientes (varios archivos o módulos, un lote de tickets, auditorías, búsquedas amplias).'
 ---
 
 # Orquestar con subagentes baratos
