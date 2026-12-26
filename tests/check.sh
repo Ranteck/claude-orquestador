@@ -51,14 +51,14 @@ else
   fail "falta $skill"
 fi
 
-# Frontmatter en YAML estricto; en el monorepo también el de las otras carpetas. El CI no trae
-# PyYAML: sin él queda la regla del «: » sin comillas, que es la que rompió.
+# Frontmatter en YAML estricto; en el monorepo también el de las otras carpetas.
 if [ -f ../tests/ci.py ]; then set -- ../*/skills/*/SKILL.md; else set -- skills/*/SKILL.md; fi
 python3 - "$@" <<'PY' || fail "hay frontmatter que no es YAML estricto"
 import re, sys
 try:
     import yaml
 except ImportError:
+    print("Aviso: falta PyYAML. Solo se comprueban los delimitadores y el «: » sin comillas.", file=sys.stderr)
     yaml = None
 bad = False
 for path in sys.argv[1:]:
