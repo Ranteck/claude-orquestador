@@ -60,6 +60,7 @@ Entradas: <archivos, rutas, funciones, URLs exactas que ya conocés>
 Lectura: con graphify-out/graph.json, consultá graphify para documentos; con .codegraph/, CodeGraph para código, antes de leer en crudo. Si falta el índice o falla, leé directo.
 Hacé: <pasos concretos>
 No hagas: <commits, push, deploy, borrar, tocar otros módulos, instalar paquetes, enviar/guardar formularios>
+Si una prueba que ya existía contradice este brief: frená y reportalo citando las dos cosas, sin cambiarla.
 Terminado cuando: <criterio verificable: test X pasa, build ok, lista completa>
 Devolvé (máx. 15 líneas, sin contar las citas archivo:línea): qué hiciste · archivos tocados · verificación y resultado · dudas o bloqueos.
 ```
@@ -76,6 +77,7 @@ Pasale lo que ya sabés (rutas exactas, nombres) para que no lo vuelva a buscar.
 ## 5. Verificar barato y escalar
 
 - Revisá sin releer todo: `git status --porcelain` (incluye archivos nuevos) y `git diff HEAD --stat`, el diff de los archivos clave y el reporte del `verificador`.
+- La diferencia de las pruebas existentes que cambiaron se lee siempre, estén o no declaradas en el plan, aunque el cambio sea chico.
 - Antes de decidir o editar en base a un resumen, comprobá vos las citas `archivo:línea` de las que depende esa decisión (solo esas, no el archivo entero).
 - El `verificador` corre aparte del worker que implementó: el "tests OK" del propio `ejecutor` o `mecanico` no cuenta como verificación. Si hubo workers en paralelo, corrélo una vez más sobre el resultado integrado.
 - Si falla: 1 reintento con el brief corregido (qué salió mal + pista concreta), subiendo un escalón (Haiku → Sonnet → Opus vía `model`). Si vuelve a fallar, lo hacés vos.
