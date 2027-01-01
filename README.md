@@ -115,7 +115,7 @@ Conviene si se cumple al menos una:
 
 - Hay 3 o más piezas independientes (archivos, módulos, búsquedas, tickets, páginas).
 - Hay una lectura o búsqueda grande de la que solo necesitás la conclusión.
-- Es trabajo mecánico bien especificado (renombres, cambios repetitivos, correr tests y resumir).
+- Es trabajo mecánico bien especificado (renombres, cambios repetitivos, resumir logs de tests).
 
 No conviene si es una cadena donde cada paso depende del anterior (debug fino, diseño), si son
 menos de 3 archivos, o si hace falta el contexto intermedio para juzgar bien.

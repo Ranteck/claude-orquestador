@@ -16,7 +16,7 @@ Delegar tiene costo fijo: brief, arranque del subagente sin caché compartida, r
 Delegá si se cumple al menos una:
 - ≥3 piezas independientes (archivos, módulos, búsquedas, tickets, páginas).
 - Lectura o búsqueda voluminosa de la que solo necesitás la conclusión, no el detalle.
-- Trabajo mecánico bien especificado (renombres, cambios repetitivos, correr tests/build y resumir logs).
+- Trabajo mecánico bien especificado (renombres, cambios repetitivos, resumir logs de tests o build).
 
 Hacelo vos directamente si:
 - Es una sola cadena donde cada paso depende del anterior (debug fino, diseño).
@@ -58,8 +58,8 @@ El worker arranca **sin tu contexto**: no vio la conversación. Un brief flojo =
 Objetivo: <una oración: qué y para qué>
 Contexto mínimo: <repo/ruta, decisiones ya tomadas, lo que NO hay que tocar>
 Entradas: <archivos, rutas, funciones, URLs exactas que ya conocés>
-Lectura: con graphify-out/graph.json, consultá graphify para documentos; con .codegraph/, CodeGraph para código, antes de leer en crudo. Si falta el índice o falla, leé directo.
-Citas: si una fuente dice o no una frase o una cifra se comprueba buscándola en el texto (`grep`; una página, bajada con `curl`), no en un resumen.
+Lectura (workers con Bash): con graphify-out/graph.json, consultá graphify para documentos; con .codegraph/, CodeGraph para código, antes de leer en crudo. Si falta el índice o falla, leé directo.
+Citas (workers con Bash): si una fuente dice o no una frase o una cifra se comprueba buscándola en el texto (`grep`; una página, bajada con `curl`), no en un resumen.
 Hacé: <pasos concretos>
 No hagas: <commits, push, deploy, borrar, tocar otros módulos, instalar paquetes, enviar/guardar formularios>
 Si una prueba que ya existía contradice este brief: frená y reportalo citando las dos cosas, sin cambiarla.
@@ -81,9 +81,20 @@ Pasale lo que ya sabés (rutas exactas, nombres) para que no lo vuelva a buscar.
 - Leé vos el diff completo, con los archivos nuevos que muestre `git status --porcelain`.
 - La diferencia de las pruebas existentes que cambiaron se lee siempre, estén o no declaradas en el plan, aunque el cambio sea chico.
 - Antes de decidir o editar en base a un resumen, comprobá vos las citas `archivo:línea` de las que depende esa decisión (solo esas, no el archivo entero).
-- Los checks los corre alguien que no hizo el cambio: si lo hizo un worker, vos; si hiciste vos una parte, el `verificador`, con la suite completa y todas las fallas en el brief. El worker corre sus pruebas igual, pero su "tests OK" no cuenta como verificación. Si hubo workers en paralelo, corrélos una vez más sobre el resultado integrado.
-- Si falla: 1 reintento con el brief corregido (qué salió mal + pista concreta), subiendo un escalón (Haiku → Sonnet → Opus vía `model`). Si vuelve a fallar, lo hacés vos.
-- Un "listo" sin evidencia (test que pasa, build ok, captura) no cuenta. La de los checks es el registro que escribe el shell, también cuando los corrés vos: `d=$(git rev-parse --path-format=absolute --git-common-dir)/verificaciones; mkdir -p "$d"; log=$(mktemp "$d/$(date +%Y%m%d-%H%M%S)-XXXX.log"); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse HEAD) sin_commitear=$(git status --porcelain | wc -l)"; echo '$ <comando>'; <comando>; echo "exit=$? fin=$(date -Is)"; } >"$log" 2>&1; echo "$log"` (fuera de un repo, `log=$(mktemp)`). Leé su final (`tail`) y comprobá el commit, el comando, `exit=` y los tests pasados, fallados y saltados. Si el registro falta, está cortado o no coincide con el informe, se corren otra vez.
+- Los checks los corre alguien que no hizo el cambio: si lo hizo un worker, vos; si hiciste vos una parte, el `verificador`, con la suite completa y todas las fallas en el brief. El worker corre sus pruebas igual, pero su "tests OK" no cuenta como verificación. Si hubo workers en paralelo, corrélos una vez más sobre el resultado integrado, con la misma regla.
+- Si falla: 1 reintento con el brief corregido (qué salió mal + pista concreta), subiendo un escalón (Haiku → Sonnet → Opus vía `model`). Si vuelve a fallar, lo hacés vos, salvo los checks de un cambio tuyo: avisale al usuario.
+- Un "listo" sin evidencia (test que pasa, build ok, captura) no cuenta. La de los checks es el registro que escribe el shell con el bloque de abajo, también cuando los corrés vos: un solo check por registro, sin `;`, `&&`, `||` ni `&`, y en la carpeta que tiene el cambio (`cd` antes del bloque; al `verificador`, pasale la ruta en el brief). Leé su comienzo y su final (`head` y `tail`) y comprobá `carpeta=`, `commit=`, `sin_commitear=`, el comando, `exit=` y los tests pasados, fallados y saltados. Si el registro falta, está cortado, no coincide con el informe o el cambio se editó después, se corren otra vez.
+
+Bloque del registro:
+
+```bash
+cmd=$(cat <<'FIN'
+<comando>
+FIN
+)
+d=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/verificaciones; mkdir -p "$d" 2>/dev/null && [ -w "$d" ] || d=$(mktemp -d)
+log=$(mktemp "$d/$(date +%Y%m%d-%H%M%S)-XXXX.log"); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse --verify HEAD 2>/dev/null || echo ninguno) sin_commitear=$(git status --porcelain 2>/dev/null | wc -l)"; printf '$ %s\n' "$cmd"; bash -e -o pipefail -c "$cmd"; printf '\nexit=%s fin=%s\n' "$?" "$(date -Is)"; } >"$log" 2>&1; echo "$log"
+```
 
 ## 6. Cerrar
 
