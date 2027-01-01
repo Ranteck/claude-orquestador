@@ -139,6 +139,11 @@ git init -q "$tmp" || exit 1
 check_exit true 0
 check_exit 'false | tail -4' 1
 check_exit "sh -c 'exit 3; true'" 3
+# Con el comando vacío la shell corta sin imprimir la ruta: se leen los registros de la carpeta.
+rm -rf "$tmp/.git/verificaciones"
+(cd "$tmp" && bash -c "$(printf '%s\n' "$block" | sed 's#^<comando>$##')") >/dev/null 2>&1
+grep -qs '^exit=0' "$tmp"/.git/verificaciones/*.log \
+  && fail "el bloque del registro anota exit=0 con el comando vacío"
 
 if [ "$fails" -gt 0 ]; then
   echo "$fails chequeo(s) fallaron"

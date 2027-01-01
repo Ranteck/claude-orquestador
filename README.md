@@ -98,7 +98,7 @@ Notas:
   lo que el worker gasta por dentro.
 - La skill sube de Haiku a Sonnet cuando un dato faltante o mal resumido cambia una decisión. Si
   un worker falla, reintenta una vez subiendo de escalón (Haiku → Sonnet → Opus); si vuelve a
-  fallar, lo hace Opus.
+  fallar, lo hace Opus, salvo los checks de un cambio suyo: te avisa.
 - `navegador` usa la extensión **Claude in Chrome** (herramientas `mcp__claude-in-chrome__*`),
   que funciona desde la terminal. Sin la extensión, arranca sin herramientas de navegador.
 - Que `explorador` y `verificador` usen Bash solo para leer o correr comandos lo pide su prompt;
@@ -122,8 +122,9 @@ menos de 3 archivos, o si hace falta el contexto intermedio para juzgar bien.
 
 Anthropic midió ([fuente](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence),
 leída el 2026-12-31) que repartir convino solo cuando el trabajo no entra en una ventana de contexto
-o es rutinario y unos pocos casos concentran el costo. Con subagentes Sonnet el puntaje quedó casi
-igual y con Haiku bajó. Por eso la skill trata la verificación como obligatoria.
+o es rutinario y unos pocos casos concentran el costo. En su prueba de búsqueda de defectos, con
+subagentes Sonnet el puntaje quedó casi igual y con Haiku bajó. Por eso la skill trata la
+verificación como obligatoria.
 
 ## Actualizar y desinstalar
 

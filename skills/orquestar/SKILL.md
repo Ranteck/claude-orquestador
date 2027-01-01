@@ -83,7 +83,7 @@ Pasale lo que ya sabés (rutas exactas, nombres) para que no lo vuelva a buscar.
 - Antes de decidir o editar en base a un resumen, comprobá vos las citas `archivo:línea` de las que depende esa decisión (solo esas, no el archivo entero).
 - Los checks los corre alguien que no hizo el cambio: si lo hizo un worker, vos; si hiciste vos una parte, el `verificador`, con la suite completa y todas las fallas en el brief. El worker corre sus pruebas igual, pero su "tests OK" no cuenta como verificación. Si hubo workers en paralelo, corrélos una vez más sobre el resultado integrado, con la misma regla.
 - Si falla: 1 reintento con el brief corregido (qué salió mal + pista concreta), subiendo un escalón (Haiku → Sonnet → Opus vía `model`). Si vuelve a fallar, lo hacés vos, salvo los checks de un cambio tuyo: avisale al usuario.
-- Un "listo" sin evidencia (test que pasa, build ok, captura) no cuenta. La de los checks es el registro que escribe el shell con el bloque de abajo, también cuando los corrés vos: un solo check por registro, sin `;`, `&&`, `||` ni `&`, y en la carpeta que tiene el cambio (`cd` antes del bloque; al `verificador`, pasale la ruta en el brief). Leé su comienzo y su final (`head` y `tail`) y comprobá `carpeta=`, `commit=`, `sin_commitear=`, el comando, `exit=` y los tests pasados, fallados y saltados. Si el registro falta, está cortado, no coincide con el informe o el cambio se editó después, se corren otra vez.
+- Un "listo" sin evidencia (test que pasa, build ok, captura) no cuenta. La de los checks es el registro que escribe el shell con el bloque de abajo, también cuando los corrés vos: un solo check por registro, sin `;`, `&&`, `||` ni `&` fuera de comillas, y en la carpeta que tiene el cambio (`cd` antes del bloque; al `verificador`, pasale la ruta en el brief). Leé su comienzo y su final (`head` y `tail`) y comprobá `carpeta=`, `commit=`, `sin_commitear=`, el comando, `exit=` y los tests pasados, fallados y saltados. Si el registro falta, está cortado, no coincide con el informe o el cambio se editó después, se corren otra vez.
 
 Bloque del registro:
 
@@ -93,7 +93,7 @@ cmd=$(cat <<'FIN'
 FIN
 )
 d=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/verificaciones; mkdir -p "$d" 2>/dev/null && [ -w "$d" ] || d=$(mktemp -d)
-log=$(mktemp "$d/$(date +%Y%m%d-%H%M%S)-XXXX.log"); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse --verify HEAD 2>/dev/null || echo ninguno) sin_commitear=$(git status --porcelain 2>/dev/null | wc -l)"; printf '$ %s\n' "$cmd"; bash -e -o pipefail -c "$cmd"; printf '\nexit=%s fin=%s\n' "$?" "$(date -Is)"; } >"$log" 2>&1; echo "$log"
+log=$(mktemp "$d/$(date +%Y%m%d-%H%M%S)-XXXX.log"); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse --verify HEAD 2>/dev/null || echo ninguno) sin_commitear=$(git status --porcelain 2>/dev/null | wc -l)"; printf '$ %s\n' "$cmd"; bash -e -o pipefail -c "${cmd:?vacío}"; printf '\nexit=%s fin=%s\n' "$?" "$(date -Is)"; } >"$log" 2>&1; echo "$log"
 ```
 
 ## 6. Cerrar
