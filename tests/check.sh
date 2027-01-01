@@ -114,6 +114,32 @@ fi
 # REQ-7: licencia MIT
 [ "$(head -n 1 LICENSE 2>/dev/null)" = "MIT License" ] || fail "LICENSE no es MIT"
 
+# El bloque del registro está copiado en la skill y en el verificador: las copias son
+# iguales y anotan el código de salida real del comando.
+log_block() {
+  awk '/^Bloque del registro:$/{s=1} s&&/^```$/{exit} f{print} s&&/^```bash$/{f=1}' "$1"
+}
+block=$(log_block "$skill")
+[ -n "$block" ] && [ "$block" = "$(log_block agents/verificador.md)" ] \
+  || fail "el bloque del registro falta o difiere entre $skill y agents/verificador.md"
+
+# Corre el bloque con el comando $1 en el repo descartable; su registro debe decir exit=$2.
+check_exit() {
+  [ -n "$block" ] || return # el bloque vacío ya se reportó arriba
+  got=$(cd "$tmp" && log=$(bash -c "$(printf '%s\n' "$block" | sed "s#^<comando>\$#$1#")") &&
+    sed -n 's/^exit=\([0-9]*\) fin=.*/\1/p' "$log")
+  [ "$got" = "$2" ] || fail "el bloque del registro anota exit=$got y no $2 con: $1"
+}
+
+# Sin las variables GIT_* de quien llama (un hook), para no anotar en el repo real.
+unset $(git rev-parse --local-env-vars)
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+git init -q "$tmp" || exit 1
+check_exit true 0
+check_exit 'false | tail -4' 1
+check_exit "sh -c 'exit 3; true'" 3
+
 if [ "$fails" -gt 0 ]; then
   echo "$fails chequeo(s) fallaron"
   exit 1
