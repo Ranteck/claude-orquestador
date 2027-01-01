@@ -11,7 +11,7 @@ Ojo: sin esta skill, los subagentes **no son baratos**. `Explore` y `general-pur
 
 ## 0. Primero: ¿conviene delegar?
 
-Delegar tiene costo fijo: brief, arranque del subagente sin caché compartida, reporte y revisión. Solo paga cuando hay **volumen para repartir**. Medido por Anthropic ([fuente](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)): sobre un corpus de 21,6 M de tokens, un coordinador Fable con 25 workers Sonnet salió 47–55% más barato que los modelos solos, **pero sacó 10–12 puntos menos que Fable solo**. Repartir ahorra, pero puede costar calidad: por eso la verificación (§5) no es opcional. Con una cadena dependiente, o algo que entra en un solo contexto, **salió más caro** que el modelo caro solo con menos esfuerzo.
+Delegar tiene costo fijo: brief, arranque del subagente sin caché compartida, reporte y revisión. Solo paga cuando hay **volumen para repartir**. Anthropic midió ([fuente](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence), leída el 2026-12-31) que repartir convino solo en dos casos: trabajo que no entra en una ventana de contexto y trabajo rutinario en el que unos pocos casos concentran el costo. En una cadena dependiente, o en algo que entra en un solo contexto, convino el modelo caro solo con menos esfuerzo. En su prueba de búsqueda de defectos, con subagentes Sonnet el puntaje quedó casi igual y con Haiku bajó: por eso la verificación (§5) no es opcional.
 
 Delegá si se cumple al menos una:
 - ≥3 piezas independientes (archivos, módulos, búsquedas, tickets, páginas).
@@ -35,14 +35,15 @@ Partí la tarea en unidades. Cada una lleva: objetivo, entradas (archivos/URLs),
 | Unidad | `subagent_type` | Modelo |
 |---|---|---|
 | Buscar/ubicar código, leer y resumir archivos, docs o páginas, inventarios | `explorador` | Haiku |
-| Correr tests/lint/typecheck/build/scripts y resumir resultados o logs | `verificador` | Haiku |
+| Correr tests/lint/typecheck/build de un cambio que hiciste vos; resumir logs largos | `verificador` | Haiku |
 | Cambios mecánicos exactos (renombres, reemplazos, boilerplate, textos) | `mecanico` | Haiku |
 | Implementar un cambio acotado con spec clara, escribir tests, borradores de docs | `ejecutor` | Sonnet, effort medium |
 | Leer o preparar cosas en el navegador (backoffices, deploys, formularios) | `navegador` | Sonnet, effort medium |
 | Arquitectura, debug ambiguo, decisiones de producto, revisión de cambios riesgosos, síntesis | **vos** | Opus |
 
 - Nombres: si los workers se instalaron como plugin, se llaman `<plugin>:<worker>`: `orquestar:<worker>` desde `claude-orquestador` o `project-supervisor:<worker>` desde `project-supervisor` (ej. `orquestar:explorador` o `project-supervisor:explorador`). Si se copiaron a mano, `<worker>` a secas. Usá el nombre exacto que figure en tu lista de agentes.
-- Ante la duda entre Haiku y Sonnet, elegí Sonnet: un reintento cuesta más que la diferencia de precio.
+- Haiku para ubicar, listar, aplicar cambios exactos y correr comandos; Sonnet (`model: "sonnet"`) cuando un dato faltante o mal resumido cambia una decisión. Anthropic midió en Haiku más omisiones importantes y más contenido inventado que en Sonnet.
+- Si el proyecto usa la skill `repartir`, la implementación y las revisiones salen por ahí, y `ejecutor` queda para cuando `repartir` lo indique. Sin `repartir`, vale la tabla.
 - Si no existe el worker que necesitás, **no lo reemplaces con `general-purpose`**: tiene todas las herramientas y no respeta las restricciones del worker que falta. Hacelo vos o avisale al usuario.
 - No uses `Explore` para ahorrar: corre en el modelo de la sesión.
 - Para escalar sin cambiar de worker, pasá `model` en la invocación: pisa al del agente (ej. `mecanico` con `model: "sonnet"`).
@@ -58,6 +59,7 @@ Objetivo: <una oración: qué y para qué>
 Contexto mínimo: <repo/ruta, decisiones ya tomadas, lo que NO hay que tocar>
 Entradas: <archivos, rutas, funciones, URLs exactas que ya conocés>
 Lectura: con graphify-out/graph.json, consultá graphify para documentos; con .codegraph/, CodeGraph para código, antes de leer en crudo. Si falta el índice o falla, leé directo.
+Citas: si una fuente dice o no una frase o una cifra se comprueba buscándola en el texto (`grep`; una página, bajada con `curl`), no en un resumen.
 Hacé: <pasos concretos>
 No hagas: <commits, push, deploy, borrar, tocar otros módulos, instalar paquetes, enviar/guardar formularios>
 Si una prueba que ya existía contradice este brief: frená y reportalo citando las dos cosas, sin cambiarla.
@@ -76,12 +78,12 @@ Pasale lo que ya sabés (rutas exactas, nombres) para que no lo vuelva a buscar.
 
 ## 5. Verificar barato y escalar
 
-- Revisá sin releer todo: `git status --porcelain` (incluye archivos nuevos) y `git diff HEAD --stat`, el diff de los archivos clave y el reporte del `verificador`.
+- Leé vos el diff completo, con los archivos nuevos que muestre `git status --porcelain`.
 - La diferencia de las pruebas existentes que cambiaron se lee siempre, estén o no declaradas en el plan, aunque el cambio sea chico.
 - Antes de decidir o editar en base a un resumen, comprobá vos las citas `archivo:línea` de las que depende esa decisión (solo esas, no el archivo entero).
-- El `verificador` corre aparte del worker que implementó: el "tests OK" del propio `ejecutor` o `mecanico` no cuenta como verificación. Si hubo workers en paralelo, corrélo una vez más sobre el resultado integrado.
+- Los checks los corre alguien que no hizo el cambio: si lo hizo un worker, vos; si hiciste vos una parte, el `verificador`, con la suite completa y todas las fallas en el brief. El worker corre sus pruebas igual, pero su "tests OK" no cuenta como verificación. Si hubo workers en paralelo, corrélos una vez más sobre el resultado integrado.
 - Si falla: 1 reintento con el brief corregido (qué salió mal + pista concreta), subiendo un escalón (Haiku → Sonnet → Opus vía `model`). Si vuelve a fallar, lo hacés vos.
-- Un "listo" sin evidencia (test que pasa, build ok, captura) no cuenta. La evidencia del `verificador` trae comando, exit code y tests pasados/fallados/saltados.
+- Un "listo" sin evidencia (test que pasa, build ok, captura) no cuenta. La de los checks es el registro que escribe el shell, también cuando los corrés vos: `d=$(git rev-parse --path-format=absolute --git-common-dir)/verificaciones; mkdir -p "$d"; log=$(mktemp "$d/$(date +%Y%m%d-%H%M%S)-XXXX.log"); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse HEAD) sin_commitear=$(git status --porcelain | wc -l)"; echo '$ <comando>'; <comando>; echo "exit=$? fin=$(date -Is)"; } >"$log" 2>&1; echo "$log"` (fuera de un repo, `log=$(mktemp)`). Leé su final (`tail`) y comprobá el commit, el comando, `exit=` y los tests pasados, fallados y saltados. Si el registro falta, está cortado o no coincide con el informe, se corren otra vez.
 
 ## 6. Cerrar
 

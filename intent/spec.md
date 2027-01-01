@@ -75,3 +75,5 @@ Estado: aceptado
 ## Cambios
 2026-12-12: REQ-7 pide OK para crear el repo. El harness controla el push al repo existente.
 Denis: "This is why I have a harness to manage all this."
+
+2026-12-31: REQ-3 deja de exigir el comportamiento del archivo corregido en lo que enmendó el intent ese día.

@@ -41,3 +41,10 @@ independientes. Se instala en `skills/` y `agents/` del perfil de Claude Code qu
   son los que llevan el modelo barato. Aprobado por Denis.
 - 2026-12-12: pushear a repos existentes deja de pedir OK porque el harness lo controla.
   Denis: "Just do it by yourself. Don't ask me. This is why I have a harness to manage all this."
+- 2026-12-31: se cambia el comportamiento de `explorador` y `verificador` y el texto de la skill,
+  que estaban en Fuera de alcance y en Restricciones: índices primero, citas buscadas en el texto,
+  checks que corre alguien que no hizo el cambio, con la salida guardada, y tabla alineada con
+  `repartir`. Agregar workers sigue fuera de alcance. Motivo: el uso medido entre el 2026-12-05 y el
+  2026-12-31. Denis: «a) Sí, los cuatro, y mostrame el plan» (`msg_972dc8815dca`), «Alguien que no
+  hizo el cambio: quien lo lanzó o, si lo hizo él mismo, el verificador» (`msg_8abcd5296be1`) y el
+  OK a este plan (`msg_8db9f3b741ae`).

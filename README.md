@@ -74,8 +74,9 @@ Qué pasa después:
 2. Parte la tarea en unidades, cada una con objetivo, entradas, criterio de "terminado" y
    formato de salida.
 3. Manda cada unidad al worker más barato que la resuelve, en paralelo cuando son independientes.
-4. Verifica lo que vuelve: revisa las citas `archivo:línea` de las que depende una decisión y
-   hace correr los tests a un `verificador` aparte.
+4. Verifica lo que vuelve: lee el diff, revisa las citas `archivo:línea` de las que depende una
+   decisión y corre los tests. Si el cambio lo hizo Opus, los corre un `verificador` aparte. La
+   salida queda guardada.
 5. Te cierra con qué se hizo, cómo se verificó y cómo se repartió el trabajo.
 
 El plan nunca sale de Opus. Ningún worker recibe un plan entero ni decisiones de diseño: reciben
@@ -95,8 +96,9 @@ Notas:
 
 - Cada worker tiene un tope de turnos (`maxTurns`). El límite de 15 líneas acota el reporte, no
   lo que el worker gasta por dentro.
-- Ante la duda entre Haiku y Sonnet, la skill elige Sonnet. Si un worker falla, reintenta una vez
-  subiendo de escalón (Haiku → Sonnet → Opus); si vuelve a fallar, lo hace Opus.
+- La skill sube de Haiku a Sonnet cuando un dato faltante o mal resumido cambia una decisión. Si
+  un worker falla, reintenta una vez subiendo de escalón (Haiku → Sonnet → Opus); si vuelve a
+  fallar, lo hace Opus.
 - `navegador` usa la extensión **Claude in Chrome** (herramientas `mcp__claude-in-chrome__*`),
   que funciona desde la terminal. Sin la extensión, arranca sin herramientas de navegador.
 - Que `explorador` y `verificador` usen Bash solo para leer o correr comandos lo pide su prompt;
@@ -118,9 +120,10 @@ Conviene si se cumple al menos una:
 No conviene si es una cadena donde cada paso depende del anterior (debug fino, diseño), si son
 menos de 3 archivos, o si hace falta el contexto intermedio para juzgar bien.
 
-Anthropic lo midió ([fuente](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)):
-un coordinador grande con 25 workers Sonnet salió 47–55% más barato que los modelos solos, pero
-sacó 10–12 puntos menos de calidad. Por eso la skill trata la verificación como obligatoria.
+Anthropic midió ([fuente](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence),
+leída el 2026-12-31) que repartir convino solo cuando el trabajo no entra en una ventana de contexto
+o es rutinario y unos pocos casos concentran el costo. Con subagentes Sonnet el puntaje quedó casi
+igual y con Haiku bajó. Por eso la skill trata la verificación como obligatoria.
 
 ## Actualizar y desinstalar
 
